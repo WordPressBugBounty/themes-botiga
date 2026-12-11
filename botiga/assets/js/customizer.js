@@ -963,24 +963,25 @@
   });
   var embedCustomGoogleFonts = function embedCustomGoogleFonts($selector, option, type) {
     var control = window.parent.window.wp.customize.control(option + '_typography');
-    var settings = window.parent.window._wpCustomizeSettings.controls[option + '_typography'];
+    var googleFonts = window.parent.window.botigaGoogleFonts ? window.parent.window.botigaGoogleFonts.fonts : [];
     var family = control.settings['font-family'].get();
     var weight = control.settings['font-weight'].get();
     $selector.css('font-weight', 'normal');
-    if (settings && settings.google_fonts) {
-      $.map(settings.google_fonts, function (obj, index) {
-        if (obj.family === family) {
-          if (type === 'family') {
-            weight = obj.variants[0];
-          }
-          var styleId = family.replace(/ /g, '-').toLowerCase() + '-' + weight;
-          var styleHref = 'https://fonts.googleapis.com/css?family=' + family.replace(/ /g, '+') + ':' + weight + '&display=swap';
-          if ($('#' + styleId).length === 0) {
-            $('head').append('<link id="' + styleId + '" href="' + styleHref + '" rel="stylesheet">');
-          }
-          $selector.css('font-weight', weight);
+    if (family !== 'System default') {
+      var googleFont = $.grep(googleFonts, function (font) {
+        return font.family === family;
+      })[0];
+      if (googleFont) {
+        if (type === 'family') {
+          weight = googleFont.variants[0];
         }
-      });
+        var styleId = family.replace(/ /g, '-').toLowerCase() + '-' + weight;
+        var styleHref = 'https://fonts.googleapis.com/css?family=' + family.replace(/ /g, '+') + ':' + weight + '&display=swap';
+        if ($('#' + styleId).length === 0) {
+          $('head').append('<link id="' + styleId + '" href="' + styleHref + '" rel="stylesheet">');
+        }
+        $selector.css('font-weight', weight);
+      }
     }
     $selector.css('font-family', family);
   };

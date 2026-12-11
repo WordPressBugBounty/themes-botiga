@@ -209,6 +209,14 @@ if ( !class_exists( 'Botiga_Customizer' ) ) {
 				'ajax_url'   => admin_url( 'admin-ajax.php' ),
 				'ajax_nonce' => wp_create_nonce( 'botiga_ajax_nonce' ),
 			) );
+
+			wp_localize_script(
+				'botiga-customizer-scripts',
+				'botigaGoogleFonts',
+				array(
+					'fonts' => botiga_get_google_fonts( true ),
+				)
+			);
 		}
 	}
 }

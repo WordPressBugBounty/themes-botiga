@@ -34,8 +34,12 @@ class Botiga_WP_CLI {
 	 */
 	public function regenerate_custom_css() {
 		WP_CLI::add_command( 'bt-custom-css', function(){
-			$custom_css = new Botiga_Custom_CSS();
-			$custom_css->update_custom_css_file();
+			$custom_css = Botiga_Custom_CSS::get_instance();
+
+			if ( ! $custom_css->update_custom_css_file() ) {
+				WP_CLI::error( 'Custom CSS could not be regenerated. Regeneration remains pending.' );
+				return;
+			}
 
 			WP_CLI::success( 'Custom CSS regenerated.' );
 		} );

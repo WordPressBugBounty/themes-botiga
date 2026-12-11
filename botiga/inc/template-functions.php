@@ -1069,24 +1069,38 @@ function botiga_custom_google_fonts_url() {
 }
 
 /**
- * Get google fonts
+ * Get Google Fonts.
+ *
+ * @param bool $include_system_default Whether to include the System default font.
+ * @return array
  */
-function botiga_get_google_fonts() {
-	require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
-	require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
+function botiga_get_google_fonts( $include_system_default = false ) {
+	static $fonts = null;
 
-	$fontFile       = get_parent_theme_file_path( '/inc/customizer/controls/typography/google-fonts-alphabetical.json' );
-	$file_system    = new WP_Filesystem_Direct( false );
-	$content        = json_decode( $file_system->get_contents( $fontFile ) );
+	if ( null === $fonts ) {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
+		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
 
-	$fonts   = array();
+		$font_file   = get_parent_theme_file_path( '/inc/customizer/controls/typography/google-fonts-alphabetical.json' );
+		$file_system = new WP_Filesystem_Direct( false );
+		$content     = json_decode( $file_system->get_contents( $font_file ) );
+		$fonts       = isset( $content->items ) && is_array( $content->items ) ? $content->items : array();
 
-	if ( isset( $content->items ) && ! empty( $content->items ) ) {
-		$fonts = $content->items;
-		unset( $fonts[0] ); // Remove system font option
+		foreach ( $fonts as $font ) {
+			if ( isset( $font->variants ) && is_array( $font->variants ) ) {
+				$font->variants = array_values( array_unique( $font->variants ) );
+			}
+		}
 	}
 
-	return $fonts;
+	if ( $include_system_default ) {
+		return $fonts;
+	}
+
+	$google_fonts = $fonts;
+	unset( $google_fonts[0] );
+
+	return $google_fonts;
 }
 
 /**

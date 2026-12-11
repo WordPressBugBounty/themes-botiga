@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'athemes/botiga',
-        'pretty_version' => 'v2.5.2',
-        'version' => '2.5.2.0',
-        'reference' => '7b4c90e29d12c7d4ff3c3edcd3a94ac39153332b',
+        'pretty_version' => 'v2.5.3',
+        'version' => '2.5.3.0',
+        'reference' => '11a8f72543bdb6f6c9646e4e038a858a270925ce',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'athemes/botiga' => array(
-            'pretty_version' => 'v2.5.2',
-            'version' => '2.5.2.0',
-            'reference' => '7b4c90e29d12c7d4ff3c3edcd3a94ac39153332b',
+            'pretty_version' => 'v2.5.3',
+            'version' => '2.5.3.0',
+            'reference' => '11a8f72543bdb6f6c9646e4e038a858a270925ce',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

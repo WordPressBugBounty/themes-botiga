@@ -1,130 +1,115 @@
 <?php
 class Botiga_Typography_Control extends WP_Customize_Control {
 	/**
-	 * The type of control being rendered
+	 * The type of control being rendered.
 	 */
 	public $type = 'botiga-google_fonts';
+
 	/**
-	 * The list of Google Fonts
+	 * The list of Google Fonts.
 	 */
-	private $fontList = false;
+	private $font_list = false;
+
 	/**
-	 * The saved font values decoded from json
+	 * The saved font values decoded from JSON.
 	 */
-	private $fontValues = array();
+	private $font_values = array();
+
 	/**
-	 * The index of the saved font within the list of Google fonts
+	 * The index of the saved font within the list of Google Fonts.
 	 */
-	private $fontListIndex = 0;
+	private $font_list_index = 0;
+
 	/**
-	 * The number of fonts to display from the json file. Either positive integer or 'all'. Default = 'all'
+	 * The number of fonts to display from the JSON file. Either a positive integer or 'all'. Default is 'all'.
 	 */
-	private $fontCount = 'all';
+	private $font_count = 'all';
+
 	/**
-	 * The font list sort order. Either 'alpha' or 'popular'. Default = 'alpha'
-	 */
-	private $fontOrderBy = 'alpha';
-	/**
-	 * Get our list of fonts from the json file
+	 * Get our list of fonts from the JSON file.
 	 */
 	public function __construct( $manager, $id, $args = array(), $options = array() ) {
 		parent::__construct( $manager, $id, $args );
-		// Get the font sort order
-		if ( isset( $this->input_attrs['orderby'] ) && strtolower( $this->input_attrs['orderby'] ) === 'popular' ) {
-			$this->fontOrderBy = 'popular';
+
+		if ( isset( $this->input_attrs['font_count'] ) && 'all' !== strtolower( $this->input_attrs['font_count'] ) ) {
+			$this->font_count = abs( (int) $this->input_attrs['font_count'] ) > 0 ? abs( (int) $this->input_attrs['font_count'] ) : 'all';
 		}
-		// Get the list of Google fonts
-		if ( isset( $this->input_attrs['font_count'] ) ) {
-			if ( 'all' !== strtolower( $this->input_attrs['font_count'] ) ) {
-				$this->fontCount = ( abs( (int) $this->input_attrs['font_count'] ) > 0 ? abs( (int) $this->input_attrs['font_count'] ) : 'all' );
-			}
+
+		$this->font_list = $this->get_google_fonts( 'all' );
+		$this->font_values = json_decode( $this->value( 'family' ) );
+
+		if ( ! is_object( $this->font_values ) ) {
+			$this->font_values = (object) array(
+				'font'          => 'System default',
+				'regularweight' => '400',
+				'category'      => 'sans-serif',
+			);
 		}
-		$this->fontList = $this->get_google_fonts( 'all' );
-		// Decode the default json font value
-		$this->fontValues = json_decode( $this->value( 'family' ) );
-		// Find the index of our default font within our list of Google fonts
-		$this->fontListIndex = $this->get_font_index( $this->fontList, $this->fontValues->font );
+
+		$this->font_list_index = $this->get_font_index( $this->font_list, $this->font_values->font );
+
+		if ( false === $this->font_list_index ) {
+			$this->font_list_index = 0;
+		}
 	}
+
 	/**
-	 * Enqueue our scripts and styles
+	 * Enqueue our scripts and styles.
 	 */
 	public function enqueue() {
 		wp_enqueue_script( 'botiga-select2', get_template_directory_uri() . '/assets/vendor/select2/select2.full.min.js', array( 'jquery' ), '4.0.13', true );
 		wp_enqueue_style( 'botiga-select2', get_template_directory_uri() . '/assets/vendor/select2/select2.min.css', array(), '4.0.13', 'all' );
 	}
+
 	/**
-	 * Export our List of Google Fonts to JavaScript
-	 */
-	public function to_json() {
-		parent::to_json();
-		$this->json['botigafontslist'] = $this->fontList;
-	}
-	/**
-	 * Render the control in the customizer
+	 * Render the control in the Customizer.
 	 */
 	public function render_content() {
-		$fontCounter = 0;
-		$isFontInList = false;
-		$fontListStr = '';
-
-		if( !empty($this->fontList) && $this->fontList !== 'error' ) {
+		if ( ! empty( $this->font_list ) && 'error' !== $this->font_list ) {
+			$selected_font = ! empty( $this->font_values->font ) ? $this->font_values->font : 'System default';
+			$font          = isset( $this->font_list[ $this->font_list_index ] ) ? $this->font_list[ $this->font_list_index ] : reset( $this->font_list );
 			?>
-			<?php if( !empty( $this->label ) ) { ?>
+			<?php if ( ! empty( $this->label ) ) { ?>
 				<span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
-			<?php } ?>	
-			<?php if( !empty( $this->description ) ) { ?>
-					<span class="customize-control-description"><?php echo esc_html( $this->description ); ?></span>
-				<?php } ?>							
+			<?php } ?>
+			<?php if ( ! empty( $this->description ) ) { ?>
+				<span class="customize-control-description"><?php echo esc_html( $this->description ); ?></span>
+			<?php } ?>
 			<div class="google_fonts_select_control popover-block">
 				<input type="hidden" id="<?php echo esc_attr( $this->id ); ?>" name="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $this->value( 'family' ) ); ?>" class="customize-control-google-font-selection" <?php $this->link( 'family' ); ?> />
 				<div class="google-fonts">
-					<div class="customize-control-title"><?php esc_html_e( 'Font family', 'botiga' ) ?></div>
-					<select class="google-fonts-list" control-name="<?php echo esc_attr( $this->id ); ?>">
-						<?php
-							foreach( $this->fontList as $key => $value ) {
-								++$fontCounter;
-								$fontListStr .= '<option value="' . $value->family . '" ' . selected( $this->fontValues->font, $value->family, false ) . '>' . $value->family . '</option>';
-								if ( $this->fontValues->font === $value->family ) {
-									$isFontInList = true;
-								}
-								if ( is_int( $this->fontCount ) && $fontCounter === $this->fontCount ) {
-									break;
-								}
-							}
-							if ( !$isFontInList && $this->fontListIndex ) {
-								// If the default or saved font value isn't in the list of displayed fonts, add it to the top of the list as the default font
-								$fontListStr = '<option value="' . $this->fontList[$this->fontListIndex]->family . '" ' . selected( $this->fontValues->font, $this->fontList[$this->fontListIndex]->family, false ) . '>' . $this->fontList[$this->fontListIndex]->family . ' (default)</option>' . $fontListStr;
-							}
-							// Display our list of font options
-							echo $fontListStr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						?>
+					<div class="customize-control-title"><?php esc_html_e( 'Font family', 'botiga' ); ?></div>
+					<select class="google-fonts-list" data-font-count="<?php echo esc_attr( $this->font_count ); ?>">
+						<option value="<?php echo esc_attr( $selected_font ); ?>" selected="selected"><?php echo esc_html( $selected_font ); ?></option>
 					</select>
 				</div>
 
 				<div class="range-slider-wrapper cols2-control">
-				<div class="customize-control-title"><?php esc_html_e( 'Font weight', 'botiga' ) ?></div>
-				<?php if ( $this->input_attrs['disableRegular'] == false ) : ?>
-					<select class="google-fonts-regularweight-style w50">
-						<?php
-							foreach( $this->fontList[$this->fontListIndex]->variants as $key => $value ) {
-								echo '<option value="' . esc_attr( $value ) . '" ' . selected( $this->fontValues->regularweight, $value, false ) . '>' . esc_html( $value ) . '</option>';
+					<div class="customize-control-title"><?php esc_html_e( 'Font weight', 'botiga' ); ?></div>
+					<?php if ( ! isset( $this->input_attrs['disableRegular'] ) || false === $this->input_attrs['disableRegular'] ) : ?>
+						<select class="google-fonts-regularweight-style w50">
+							<?php
+							if ( ! empty( $font->variants ) ) {
+								foreach ( $font->variants as $variant ) {
+									echo '<option value="' . esc_attr( $variant ) . '" ' . selected( $this->font_values->regularweight, $variant, false ) . '>' . esc_html( $variant ) . '</option>';
+								}
 							}
-						?>
-					</select>
-				<?php endif; ?>
-				</div>				
+							?>
+						</select>
+					<?php endif; ?>
+				</div>
 
-				<input type="hidden" class="google-fonts-category" value="<?php echo esc_html( $this->fontValues->category ); ?>">
+				<input type="hidden" class="google-fonts-category" value="<?php echo esc_attr( $this->font_values->category ); ?>">
 			</div>
 			<?php
-		} elseif( $this->fontList == 'error' ) {
+		} elseif ( 'error' === $this->font_list ) {
 			$error_message = sprintf(
-				/* translators: 1: How to use adobe fonts docs link */
+				/* translators: 1: How to use Adobe Fonts docs link. */
 				__( '<p class="botiga-customize-error">Something went wrong and the Google Fonts couldn\'t be loaded. Please contact our support <a href="%s" target="_blank">here</a> to get help.', 'botiga' ),
 				'https://athemes.com/support/'
 			);
 
-			if( defined( 'BOTIGA_AWL_ACTIVE' ) ) {
+			if ( defined( 'BOTIGA_AWL_ACTIVE' ) ) {
 				$error_message = __( '<p class="botiga-customize-error">Something went wrong and the Google Fonts couldn\'t be loaded.', 'botiga' );
 			}
 
@@ -133,15 +118,19 @@ class Botiga_Typography_Control extends WP_Customize_Control {
 	}
 
 	/**
-	 * Find the index of the saved font in our multidimensional array of Google Fonts
+	 * Find the index of the saved font in the Google Fonts array.
+	 *
+	 * @param array  $haystack The Google Fonts array.
+	 * @param string $needle  The saved font family.
+	 * @return int|false
 	 */
 	public function get_font_index( $haystack, $needle ) {
-		if( 'error' === $haystack ) {
+		if ( 'error' === $haystack ) {
 			return false;
 		}
 
-		foreach( $haystack as $key => $value ) {
-			if( $value->family == $needle ) {
+		foreach ( $haystack as $key => $font ) {
+			if ( $font->family === $needle ) {
 				return $key;
 			}
 		}
@@ -150,16 +139,12 @@ class Botiga_Typography_Control extends WP_Customize_Control {
 	}
 
 	/**
-	 * Return the list of Google Fonts from our json file. Unless otherwise specfied, list will be limited to 30 fonts.
+	 * Return the complete Google Fonts list.
+	 *
+	 * @param int|string $count The number of fonts to return.
+	 * @return array
 	 */
 	public function get_google_fonts( $count = 30 ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
-		require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php'; // phpcs:ignore WPThemeReview.CoreFunctionality.FileInclude.FileIncludeFound
-
-		$fontFile       = get_parent_theme_file_path( '/inc/customizer/controls/typography/google-fonts-alphabetical.json' );
-		$file_system    = new WP_Filesystem_Direct( false );
-		$content        = json_decode( $file_system->get_contents( $fontFile ) );
-
-		return $content->items;
+		return botiga_get_google_fonts( true );
 	}
 }

@@ -94,66 +94,164 @@ jQuery(document).ready(function ($) {
   });
 });
 
-/* Typography */
+/* Typography. */
 jQuery(document).ready(function ($) {
   "use strict";
 
-  $('.google-fonts-list').each(function (i, obj) {
-    if (!$(this).hasClass('select2-hidden-accessible')) {
-      $(this).select2();
+  var googleFonts = window.botigaGoogleFonts ? window.botigaGoogleFonts.fonts : [];
+  var pageSize = 50;
+  function getGoogleFont(fontFamily) {
+    var matches = $.grep(googleFonts, function (font) {
+      return font.family === fontFamily;
+    });
+    return matches.length ? matches[0] : false;
+  }
+  function getGoogleFontsSelect2Options($selector, includeCustomFonts) {
+    return {
+      ajax: {
+        data: function data(params) {
+          return {
+            q: params.term || '',
+            page: params.page || 1
+          };
+        },
+        transport: function transport(params, success) {
+          var term = params.data.q.toLowerCase();
+          var page = parseInt(params.data.page, 10) || 1;
+          var fontCount = parseInt($selector.data('font-count'), 10);
+          var fonts = googleFonts;
+          if (!includeCustomFonts && fontCount > 0) {
+            fonts = fonts.slice(0, fontCount);
+          }
+          fonts = $.grep(fonts, function (font) {
+            if (includeCustomFonts && font.family === 'System default') {
+              return false;
+            }
+            return font.family.toLowerCase().indexOf(term) !== -1;
+          });
+          var start = (page - 1) * pageSize;
+          var googleFontResults = $.map(fonts.slice(start, start + pageSize), function (font) {
+            return {
+              id: font.family,
+              text: font.family
+            };
+          });
+          var results = googleFontResults;
+          if (includeCustomFonts) {
+            results = [];
+            if (page === 1) {
+              var systemDefault = $selector.find('option[value="System default"]').first();
+              if (systemDefault.length && systemDefault.text().toLowerCase().indexOf(term) !== -1) {
+                results.push({
+                  id: systemDefault.val(),
+                  text: systemDefault.text()
+                });
+              }
+              var customFonts = $selector.find('optgroup[data-type="custom-fonts"] option').map(function () {
+                return {
+                  id: $(this).val(),
+                  text: $(this).text()
+                };
+              }).get();
+              customFonts = $.grep(customFonts, function (font) {
+                return font.text.toLowerCase().indexOf(term) !== -1;
+              });
+              if (customFonts.length) {
+                results.push({
+                  text: 'Custom Fonts',
+                  children: customFonts
+                });
+              }
+            }
+            if (googleFontResults.length) {
+              results.push({
+                text: 'Google Fonts',
+                children: googleFontResults
+              });
+            }
+          }
+          success({
+            results: results,
+            pagination: {
+              more: fonts.length > start + pageSize
+            }
+          });
+          return {
+            abort: function abort() {}
+          };
+        },
+        processResults: function processResults(data) {
+          return data;
+        }
+      },
+      minimumInputLength: 0,
+      width: '100%'
+    };
+  }
+  $('.google-fonts-list').each(function () {
+    var $selector = $(this);
+    if (!$selector.hasClass('select2-hidden-accessible')) {
+      $selector.select2(getGoogleFontsSelect2Options($selector, false));
     }
   });
   $('.google-fonts-list').on('change', function () {
-    var elementRegularWeight = $(this).parent().parent().find('.google-fonts-regularweight-style');
-    var selectedFont = $(this).val();
-    var customizerControlName = $(this).attr('control-name');
-
-    // Clear Weight/Style dropdowns
-    elementRegularWeight.empty();
-    // Make sure Italic & Bold dropdowns are enabled
-
-    // Get the Google Fonts control object
-    var bodyfontcontrol = _wpCustomizeSettings.controls[customizerControlName];
-
-    // Find the index of the selected font
-    var indexes = $.map(bodyfontcontrol.botigafontslist, function (obj, index) {
-      if (obj.family === selectedFont) {
-        return index;
+    var $selector = $(this);
+    var $control = $selector.closest('.google_fonts_select_control');
+    var selectedFont = getGoogleFont($selector.val());
+    if (!selectedFont) {
+      return;
+    }
+    var $weightSelector = $control.find('.google-fonts-regularweight-style');
+    $weightSelector.empty();
+    $.each(selectedFont.variants, function (index, weight) {
+      $weightSelector.append($('<option></option>').val(weight).html(weight));
+      if ($weightSelector.find('option[value="regular"]').length) {
+        $weightSelector.val('regular');
+      } else if ($weightSelector.find('option[value="400"]').length) {
+        $weightSelector.val('400');
+      } else if ($weightSelector.find('option[value="300"]').length) {
+        $weightSelector.val('300');
       }
     });
-    var index = indexes[0];
-
-    // For the selected Google font show the available weight/style variants
-    $.each(bodyfontcontrol.botigafontslist[index].variants, function (val, text) {
-      elementRegularWeight.append($('<option></option>').val(text).html(text));
-
-      //Set default value
-      if ($(elementRegularWeight).find('option[value="regular"]').length > 0) {
-        $(elementRegularWeight).val('regular');
-      } else if ($(elementRegularWeight).find('option[value="400"]').length > 0) {
-        $(elementRegularWeight).val('400');
-      } else if ($(elementRegularWeight).find('option[value="300"]').length > 0) {
-        $(elementRegularWeight).val('300');
-      }
-    });
-
-    // Update the font category based on the selected font
-    $(this).parent().parent().find('.google-fonts-category').val(bodyfontcontrol.botigafontslist[index].category);
-    botigaGetAllSelects($(this).parent().parent().parent().parent());
+    $control.find('.google-fonts-category').val(selectedFont.category);
   });
   $('.google_fonts_select_control select').on('change', function () {
-    botigaGetAllSelects($(this).parent().parent().parent().parent());
+    botigaGetAllSelects($(this).closest('.google_fonts_select_control'));
   });
   function botigaGetAllSelects($element) {
-    var selectedFont = {
+    var selectedFontSettings = {
       font: $element.find('.google-fonts-list').val(),
       regularweight: $element.find('.google-fonts-regularweight-style').val(),
       category: $element.find('.google-fonts-category').val()
     };
 
-    // Important! Make sure to trigger change event so Customizer knows it has to save the field
-    $element.find('.customize-control-google-font-selection').val(JSON.stringify(selectedFont)).trigger('change');
+    // Trigger change so the Customizer saves the updated font settings.
+    $element.find('.customize-control-google-font-selection').val(JSON.stringify(selectedFontSettings)).trigger('change');
   }
+  var $customFontSelectors = $('.botiga-typography-custom-select');
+  $customFontSelectors.each(function () {
+    var $selector = $(this);
+    if (!$selector.hasClass('select2-hidden-accessible')) {
+      $selector.select2(getGoogleFontsSelect2Options($selector, true));
+    }
+  });
+  $customFontSelectors.on('change', function () {
+    var $selector = $(this);
+    var font = $selector.val();
+    var googleFont = getGoogleFont(font);
+    var $weightWrapper = $selector.closest('.botiga-typography-custom-control').find('.botiga-typography-custom-weight-select-wrapper');
+    var $weightSelector = $weightWrapper.find('.botiga-typography-custom-weight-select');
+    $weightSelector.empty();
+    if (!googleFont || font === 'System default') {
+      $weightWrapper.hide();
+      return;
+    }
+    $weightWrapper.show();
+    $.each(googleFont.variants, function (index, weight) {
+      $weightSelector.append($('<option></option>').val(weight).html(weight));
+    });
+    $weightSelector.trigger('change');
+  });
 });
 
 /* Typography - Adobe Type Kit Fonts */
@@ -1193,39 +1291,12 @@ jQuery(document).ready(function ($) {
 });
 
 /**
- * Custom Fonts Control
+ * Custom Fonts Control.
  */
 jQuery(document).ready(function ($) {
   "use strict";
 
   var $selectors = $('.botiga-typography-custom-select');
-  if ($selectors.length) {
-    $selectors.each(function () {
-      var $selector = $(this);
-      $selector.select2();
-      $selector.on('change', function () {
-        var font = $(this).val();
-        var control = _wpCustomizeSettings.controls[$selector.data('control-name')];
-        var googleFontWeights = $.map(control.google_fonts, function (obj, index) {
-          if (obj.family === font) {
-            return obj.variants;
-          }
-        });
-        var $weightWrapper = $selector.parent().find('.botiga-typography-custom-weight-select-wrapper');
-        var $weightSelector = $weightWrapper.find('.botiga-typography-custom-weight-select');
-        $weightSelector.empty();
-        if (googleFontWeights.length) {
-          $weightWrapper.show();
-          $.each(googleFontWeights, function (index, weight) {
-            $weightSelector.append('<option name="' + weight + '">' + weight + '</option>');
-          });
-          $weightSelector.trigger('change');
-        } else {
-          $weightWrapper.hide();
-        }
-      });
-    });
-  }
   $(document).on('botiga-custom-font-update', function (event, control) {
     event.preventDefault();
     var data = [];
@@ -1299,13 +1370,15 @@ jQuery(document).ready(function ($) {
             var controlValue = wp.customize.control($selector.data('control-name')).settings['font-family'].get();
             $optgroup.empty();
             $.each(data, function (index, option) {
-              var selected = option.name === controlValue ? ' selected="selected"' : '';
-              $optgroup.append('<option name="' + option.name + '"' + selected + '>' + option.name + '</option>');
+              var $option = $('<option></option>').val(option.name).text(option.name);
+              if (option.name === controlValue) {
+                $option.prop('selected', true);
+              }
+              $optgroup.append($option);
             });
           }
         });
-        $selector.select2('destroy');
-        $selector.select2();
+        $selector.trigger('change.select2');
       });
     }
   });
@@ -1411,26 +1484,25 @@ jQuery(document).ready(function ($) {
         } else if (prop === 'custom_font') {
           var customFontPreview = function customFontPreview(to, type) {
             var control = wp.customize.control(option + '_typography');
-            var settings = _wpCustomizeSettings.controls[option + '_typography'];
             var family = control.settings['font-family'].get();
             var weight = control.settings['font-weight'].get();
+            var googleFonts = window.botigaGoogleFonts && Array.isArray(window.botigaGoogleFonts.fonts) ? window.botigaGoogleFonts.fonts : [];
+            var googleFont = $.grep(googleFonts, function (font) {
+              return font.family === family;
+            })[0];
             $preview.css('font-weight', 'normal');
-            if (settings && settings.google_fonts) {
-              $.map(settings.google_fonts, function (obj, index) {
-                if (obj.family === family) {
-                  if (type === 'family') {
-                    weight = obj.variants[0];
-                  }
-                  var styleId = family.replace(/ /g, '-').toLowerCase() + '-' + weight;
-                  var styleHref = 'https://fonts.googleapis.com/css?family=' + family.replace(/ /g, '+') + ':' + weight + '&display=swap';
-                  if ($('#' + styleId).length === 0) {
-                    $('head').append('<link id="' + styleId + '" href="' + styleHref + '" rel="stylesheet">');
-                  }
-                  $preview.css('font-weight', weight);
-                }
-              });
+            if (googleFont && googleFont.variants.length) {
+              if (type === 'family') {
+                weight = googleFont.variants[0];
+              }
+              var styleId = family.replace(/ /g, '-').toLowerCase() + '-' + weight;
+              var styleHref = 'https://fonts.googleapis.com/css?family=' + family.replace(/ /g, '+') + ':' + weight + '&display=swap';
+              if ($('#' + styleId).length === 0) {
+                $('head').append('<link id="' + styleId + '" href="' + styleHref + '" rel="stylesheet">');
+              }
+              $preview.css('font-weight', weight);
             }
-            $preview.css('font-family', to);
+            $preview.css('font-family', family);
           };
           wp.customize(option, function (value) {
             value.bind(function (to) {

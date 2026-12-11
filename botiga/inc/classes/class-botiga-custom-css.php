@@ -68,7 +68,11 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 
 			add_action( 'switch_theme', array( $this, 'delete_custom_css_file' ) );
 
-			add_action( 'init', array( $this, 'init' ) );
+			add_action( 'activated_plugin', array( $this, 'set_update_custom_css_flag' ) );
+			add_action( 'deactivated_plugin', array( $this, 'set_update_custom_css_flag' ) );
+
+			// Wait until all init callbacks have registered their CSS contributions.
+			add_action( 'wp_loaded', array( $this, 'init' ) );
 		}
 
 		/**
@@ -87,15 +91,6 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 		 */
 		public function update_custom_css_file_on_customizer_save_after_hook() {
 
-			// If the hook 'init' has not been fired yet, set the flag to update the custom CSS file.
-			// This is needed because the customizer_save_after hook might be fired before the init hook in some
-			// situations. E.g when some extra plugin trigger it before the 'init' hook.
-			//
-			// The transient will be then set to true and the custom CSS file will be enqueued to be updated on the next 'init' hook.
-			if ( ! did_action( 'init' ) ) {
-				set_transient( 'botiga_update_custom_css_flag', true, 0 );
-			}
-
 			$this->update_custom_css_file();
 		}
 
@@ -106,7 +101,8 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 		 */
 		public function after_theme_update( $upgrader_obj, $options ) {
 			if ( 'update' === $options['action'] && 'theme' === $options['type'] ) {
-				$this->update_custom_css_file();
+				// Regenerate on the next request using the updated theme code.
+				$this->set_update_custom_css_flag();
 			}
 		}
 
@@ -1257,9 +1253,14 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 					// text color
 					$css .= $this->get_color_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .site-title a, .header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .site-description, .header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li > .botiga-dropdown-link, .header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .header-contact a, .header-transparent:not(.sticky-header-active) .header-transparent-wrapper .header-login-register>a", true );
 					$css .= $this->get_border_color_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .header-login-register>a:after", true );
-					$css .= $this->get_fill_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .header-item svg:not(.stroke-based), .header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .dropdown-symbol .ws-svg-icon svg" );
+					$css .= $this->get_fill_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .header-item svg:not(.stroke-based), .header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li > .dropdown-symbol svg" );
 					$css .= $this->get_stroke_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .header-item svg.stroke-based" );
 					$css .= $this->get_background_color_css( 'main_header_transparent_active_color', '', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .botiga-image.is-svg" );
+
+					// Restore the existing menu hover color in the transparent state.
+					$menu_hover_color_setting = '.bottom-header-inner' === $site_header_inner_selector ? 'main_header_bottom_color_hover' : 'main_header_color_hover';
+					$css .= $this->get_color_css( $menu_hover_color_setting, '#757575', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .botiga-dropdown-link", true );
+					$css .= $this->get_fill_css( $menu_hover_color_setting, '#757575', ".header-transparent:not(.sticky-header-active) .header-transparent-wrapper $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .dropdown-symbol svg" );
 				}
 				
 				//Sticky header active state
@@ -1279,11 +1280,11 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 						$css .= $this->get_background_color_css( 'main_header_sticky_active_color', '', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-image.is-svg" );
 
 						// text color hover
-						$css .= $this->get_color_css( 'main_header_sticky_active_color_hover', '', ".sticky-header-active .sticky-header $site_header_inner_selector .site-title a:hover, .sticky-header-active .sticky-header $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .botiga-dropdown-link, .sticky-header-active .sticky-header $site_header_inner_selector .header-contact a:hover, .sticky-header-active .sticky-header .header-login-register>a:hover", true );
-						$css .= $this->get_border_color_css( 'main_header_sticky_active_color_hover', '', ".sticky-header-active .sticky-header $site_header_inner_selector .header-login-register>a:hover:after", true );
-						$css .= $this->get_fill_css( 'main_header_sticky_active_color_hover', '', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .dropdown-symbol svg, .sticky-header-active .sticky-header $site_header_inner_selector .header-item:not(.header-contact):hover svg:not(.stroke-based)" );
-						$css .= $this->get_stroke_css( 'main_header_sticky_active_color_hover', '', ".sticky-header-active .sticky-header $site_header_inner_selector .header-item:hover svg.stroke-based" );
-						$css .= $this->get_background_color_css( 'main_header_sticky_active_color_hover', '', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-image.is-svg:hover" );
+						$css .= $this->get_color_css( 'main_header_sticky_active_color_hover', '#757575', ".sticky-header-active .sticky-header $site_header_inner_selector .site-title a:hover, .sticky-header-active .sticky-header $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .botiga-dropdown-link, .sticky-header-active .sticky-header $site_header_inner_selector .header-contact a:hover, .sticky-header-active .sticky-header .header-login-register>a:hover", true );
+						$css .= $this->get_border_color_css( 'main_header_sticky_active_color_hover', '#757575', ".sticky-header-active .sticky-header $site_header_inner_selector .header-login-register>a:hover:after", true );
+						$css .= $this->get_fill_css( 'main_header_sticky_active_color_hover', '#757575', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-dropdown .menu > .botiga-dropdown-li:hover > .dropdown-symbol svg, .sticky-header-active .sticky-header $site_header_inner_selector .header-item:not(.header-contact):hover svg:not(.stroke-based)" );
+						$css .= $this->get_stroke_css( 'main_header_sticky_active_color_hover', '#757575', ".sticky-header-active .sticky-header $site_header_inner_selector .header-item:hover svg.stroke-based" );
+						$css .= $this->get_background_color_css( 'main_header_sticky_active_color_hover', '#757575', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-image.is-svg:hover" );
 
 						// Submenu 
 						$css .= $this->get_background_color_css( 'main_header_sticky_active_submenu_background_color', '#FFF', ".sticky-header-active .sticky-header $site_header_inner_selector .botiga-dropdown .botiga-dropdown-ul .botiga-dropdown-ul .botiga-dropdown-li, .header-login-register nav" );
@@ -2047,22 +2048,19 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 				$exists = $this->update_custom_css_file();
 			}
 
-			if ( $exists ) {
-
-				/**
-				 * Register the custom style here but enqueue is inside functions.php. 
-				 * This is required to keep the stylesheets order correct.
-				 * 
-				 */
-
-				wp_register_style(
-					'botiga-custom-styles',
-					$this->dynamic_css_uri . 'custom-styles.css',
-					false,
-					filemtime( $this->dynamic_css_path . 'custom-styles.css' ),
-					'all'
-				);
+			if ( ! $exists ) {
+				$this->print_styles();
+				return;
 			}
+
+			// Register here and enqueue in functions.php to preserve stylesheet order.
+			wp_register_style(
+				'botiga-custom-styles',
+				$this->dynamic_css_uri . 'custom-styles.css',
+				false,
+				filemtime( $this->dynamic_css_path . 'custom-styles.css' ),
+				'all'
+			);
 		}   
 
 		/**
@@ -2070,20 +2068,66 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 		 *
 		 */
 		public function init() {
-			if ( get_transient( 'botiga_update_custom_css_flag' ) ) {
-				$this->update_custom_css_file();
-				delete_transient( 'botiga_update_custom_css_flag' );
+			if ( ! get_transient( 'botiga_update_custom_css_flag' ) && BOTIGA_VERSION === get_transient( 'botiga_custom_css' ) && file_exists( $this->dynamic_css_path . 'custom-styles.css' ) ) {
+				return;
 			}
 
-			if ( false === get_transient( 'botiga_custom_css' ) ) {
-				$this->update_custom_css_file();
-			}
+			$this->update_custom_css_file();
 		}
-		
+
 		/**
-		 * Update custom css file 
+		 * Check whether the current request can regenerate the shared stylesheet.
+		 *
+		 * @since 2.5.3
+		 *
+		 * @return bool
+		 */
+		private function can_update_custom_css_file() {
+			if ( ! did_action( 'wp_loaded' ) ) {
+				return false;
+			}
+
+			// Preview values must never reach the shared file before settings are published.
+			if ( is_customize_preview() && ! doing_action( 'customize_save_after' ) ) {
+				return false;
+			}
+
+			// WP-CLI filters the active plugin options when skipping plugins.
+			if ( defined( 'WP_CLI' ) && WP_CLI && ! empty( WP_CLI::get_runner()->config['skip-plugins'] ) ) {
+				return false;
+			}
+
+			$active_plugins = (array) get_option( 'active_plugins', array() );
+
+			if ( is_multisite() ) {
+				$active_plugins = array_merge( $active_plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+			}
+
+			$included_files = array_map( 'wp_normalize_path', get_included_files() );
+
+			foreach ( $active_plugins as $plugin ) {
+				$plugin_file = realpath( WP_PLUGIN_DIR . '/' . $plugin );
+
+				// Ignore stale activation entries for files that no longer exist.
+				if ( false !== $plugin_file && is_file( $plugin_file ) && ! in_array( wp_normalize_path( $plugin_file ), $included_files, true ) ) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		/**
+		 * Update custom CSS file.
+		 *
+		 * @return bool Whether the file is up to date.
 		 */
 		public function update_custom_css_file() {
+			$this->set_update_custom_css_flag();
+
+			if ( ! $this->can_update_custom_css_file() ) {
+				return false;
+			}
 
 			$css = $this->output_css( true );
 
@@ -2096,37 +2140,34 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 
 			global $wp_filesystem;
 
-			// Check if the the global filesystem isn't setup yet.
-			if ( is_null( $wp_filesystem ) ) {
+			if ( ! $wp_filesystem ) {
 				WP_Filesystem();
 			}
-			
-			// Return early if no filesystem is available.
+
 			if ( ! $wp_filesystem ) {
 				return false;
 			}
-			
-			if ( ! $wp_filesystem->is_dir( $this->dynamic_css_path ) ) {
-				$wp_filesystem->mkdir( $this->dynamic_css_path );
+
+			if ( ! $wp_filesystem->is_dir( $this->dynamic_css_path ) && ! $wp_filesystem->mkdir( $this->dynamic_css_path ) ) {
+				return false;
 			}
 
 			$file = $this->dynamic_css_path . 'custom-styles.css';
 
-			// Only update if content changed.
-			if ( $wp_filesystem->exists( $file ) ) {
-				$existing_css = $wp_filesystem->get_contents( $file );
-				if ( $existing_css === $css ) {
+			if ( ! $wp_filesystem->exists( $file ) || $wp_filesystem->get_contents( $file ) !== $css ) {
+				if ( ! $wp_filesystem->put_contents( $file, $css ) ) {
 					return false;
 				}
-			}
 
-			if ( $wp_filesystem->put_contents( $file, $css ) ) {
+				clearstatcache( true, $file );
 				$this->clean_cache();
-				set_transient( 'botiga_custom_css', true, 0 );
-				return true;
 			}
 
-			return false;
+			// Restore the marker even if the existing file did not need a write.
+			set_transient( 'botiga_custom_css', BOTIGA_VERSION, 0 );
+			delete_transient( 'botiga_update_custom_css_flag' );
+
+			return true;
 		}
 		
 		/**
@@ -2145,7 +2186,9 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 				WP_Filesystem();
 			}
 
-			$wp_filesystem->delete( $this->dynamic_css_path . 'dynamic-styles.css' );
+			if ( $wp_filesystem ) {
+				$wp_filesystem->delete( $this->dynamic_css_path . 'custom-styles.css' );
+			}
 
 			delete_transient( 'botiga_custom_css' );
 		}
@@ -2202,16 +2245,6 @@ if ( ! class_exists( 'Botiga_Custom_CSS' ) ) :
 				if ( method_exists( 'WpeCommon', 'purge_varnish_cache' ) ) {
 					WpeCommon::purge_varnish_cache();
 				}
-			}
-
-			// Clean OpCache.
-			if ( function_exists( 'opcache_reset' ) && ! ini_get( 'opcache.restrict_api' ) ) {
-				opcache_reset(); // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions.opcache_resetFound
-			}
-
-			// Clean WordPress cache.
-			if ( function_exists( 'wp_cache_flush' ) ) {
-				wp_cache_flush();
 			}
 		}
 		

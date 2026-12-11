@@ -4,10 +4,10 @@ Contributors: athemes
 Tags: e-commerce, custom-menu, custom-logo, grid-layout, featured-images, right-sidebar, left-sidebar, custom-colors, editor-style, theme-options, threaded-comments, translation-ready, blog, one-column, two-columns, rtl-language-support, custom-background, custom-header, footer-widgets, post-formats, wide-blocks
 
 Requires at least: 5.4
-Version: 2.5.2
-Tested up to: 7.1
+Version: 2.5.3
+Tested up to: 7.2
 Requires PHP: 7
-Stable tag: 2.5.2
+Stable tag: 2.5.3
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,16 @@ Launch your store with Botiga. A beautiful theme that is optimized for both the 
 Botiga includes support for WooCommerce and for Infinite Scroll in Jetpack.
 
 == Changelog ==
+= 2.5.3 =
+* Fixed - Single Product Ajax Add To Cart reporting success when product validation fails.
+* Fixed - Mini Cart duplicate AJAX requests when changing product quantities.
+* Fixed - Customizer loading duplicate Google Fonts data and font weight options.
+* Fixed - Sticky Header Text Color Hover not applying its default color.
+* Fixed - JavaScript errors when changing the quantity on single product pages with Buy Now enabled.
+* Fixed - Transparent header menu hover colors not applying.
+* Fixed - Submenu arrows becoming invisible when using a transparent header.
+* Fixed - Custom CSS losing Botiga Pro and WooCommerce styles during regeneration.
+
 = 2.5.2 =
 * Fixed - Quick View exposing unpublished and password-protected product details to unauthorized visitors.
 * Fixed - Quick View add-to-cart confirmation disappearing after cart refreshes on classic Cart pages.

@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: aThemes <team@athemes.com>\n"
 "Last-Translator: aThemes <team@athemes.com>\n"
-"POT-Creation-Date: 2026-11-19 14:24+0000\n"
+"POT-Creation-Date: 2026-12-10 16:17+0000\n"
 "Report-Msgid-Bugs-To: https://athemes.com/contact/\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
@@ -275,7 +275,7 @@ msgstr ""
 msgid "Layout 5"
 msgstr ""
 
-#: inc/template-functions.php:618, inc/template-functions.php:635, inc/template-functions.php:656, inc/template-functions.php:676, inc/template-functions.php:2587, inc/modules/hf-builder/class-header-footer-builder.php:105, inc/modules/hf-builder/class-header-footer-builder.php:145, inc/customizer/options/woocommerce/woocommerce-search.php:14, inc/modules/hf-builder/components/header/search/customize-options.php:22
+#: inc/template-functions.php:618, inc/template-functions.php:635, inc/template-functions.php:656, inc/template-functions.php:676, inc/template-functions.php:2601, inc/modules/hf-builder/class-header-footer-builder.php:105, inc/modules/hf-builder/class-header-footer-builder.php:145, inc/customizer/options/woocommerce/woocommerce-search.php:14, inc/modules/hf-builder/components/header/search/customize-options.php:22
 msgid "Search"
 msgstr ""
 
@@ -307,11 +307,11 @@ msgstr ""
 msgid "Secondary menu"
 msgstr ""
 
-#: inc/template-functions.php:733, inc/template-functions.php:2579
+#: inc/template-functions.php:733, inc/template-functions.php:2593
 msgid "Front Page"
 msgstr ""
 
-#: inc/template-functions.php:734, inc/template-functions.php:2438
+#: inc/template-functions.php:734, inc/template-functions.php:2452
 msgid "Pages"
 msgstr ""
 
@@ -355,204 +355,204 @@ msgstr ""
 msgid "Shop Wishlist"
 msgstr ""
 
-#: inc/template-functions.php:1414, inc/classes/class-botiga-metabox.php:152, inc/classes/class-botiga-metabox.php:924, inc/customizer/options/layout.php:38, inc/customizer/options/woocommerce/woocommerce-cart.php:189, inc/customizer/options/woocommerce/single-product/section-tabs.php:46
+#: inc/template-functions.php:1428, inc/classes/class-botiga-metabox.php:152, inc/classes/class-botiga-metabox.php:924, inc/customizer/options/layout.php:38, inc/customizer/options/woocommerce/woocommerce-cart.php:189, inc/customizer/options/woocommerce/single-product/section-tabs.php:46
 msgid "Default"
 msgstr ""
 
-#: inc/template-functions.php:2385
+#: inc/template-functions.php:2399
 msgid "Include"
 msgstr ""
 
-#: inc/template-functions.php:2390
+#: inc/template-functions.php:2404
 msgid "Exclude"
 msgstr ""
 
-#: inc/template-functions.php:2395
+#: inc/template-functions.php:2409
 msgid "Entire Site"
 msgstr ""
 
-#: inc/template-functions.php:2400
+#: inc/template-functions.php:2414
 msgid "Basic"
 msgstr ""
 
-#: inc/template-functions.php:2404
+#: inc/template-functions.php:2418
 msgid "Singulars"
 msgstr ""
 
-#: inc/template-functions.php:2408
+#: inc/template-functions.php:2422
 msgid "Archives"
 msgstr ""
 
-#: inc/template-functions.php:2415
+#: inc/template-functions.php:2429
 msgid "Posts"
 msgstr ""
 
-#: inc/template-functions.php:2419, inc/dashboard/class-dashboard-settings.php:427
+#: inc/template-functions.php:2433, inc/dashboard/class-dashboard-settings.php:427
 msgid "Single Post"
 msgstr ""
 
-#: inc/template-functions.php:2423
+#: inc/template-functions.php:2437
 msgid "Post Archives"
 msgstr ""
 
-#: inc/template-functions.php:2427
+#: inc/template-functions.php:2441
 msgid "Post Categories"
 msgstr ""
 
-#: inc/template-functions.php:2431
+#: inc/template-functions.php:2445
 msgid "Post Tags"
 msgstr ""
 
-#: inc/template-functions.php:2442
+#: inc/template-functions.php:2456
 msgid "Single Page"
 msgstr ""
 
-#: inc/template-functions.php:2451, inc/customizer/options/navigation.php:72
+#: inc/template-functions.php:2465, inc/customizer/options/navigation.php:72
 msgid "WooCommerce"
 msgstr ""
 
-#: inc/template-functions.php:2455, inc/dashboard/class-dashboard-settings.php:475, inc/dashboard/html-templates-builder.php:145, inc/dashboard/html-templates-builder.php:342, inc/customizer/options/woocommerce/woocommerce-cart.php:12
+#: inc/template-functions.php:2469, inc/dashboard/class-dashboard-settings.php:475, inc/dashboard/html-templates-builder.php:145, inc/dashboard/html-templates-builder.php:342, inc/customizer/options/woocommerce/woocommerce-cart.php:12
 msgid "Cart"
 msgstr ""
 
-#: inc/template-functions.php:2459, inc/dashboard/class-dashboard-settings.php:483, inc/dashboard/html-templates-builder.php:155, inc/dashboard/html-templates-builder.php:358
+#: inc/template-functions.php:2473, inc/dashboard/class-dashboard-settings.php:483, inc/dashboard/html-templates-builder.php:155, inc/dashboard/html-templates-builder.php:358
 msgid "Checkout"
 msgstr ""
 
-#: inc/template-functions.php:2463, inc/dashboard/class-dashboard-settings.php:467, inc/dashboard/html-templates-builder.php:125, inc/dashboard/html-templates-builder.php:310, inc/customizer/options/woocommerce/woocommerce-single.php:14
+#: inc/template-functions.php:2477, inc/dashboard/class-dashboard-settings.php:467, inc/dashboard/html-templates-builder.php:125, inc/dashboard/html-templates-builder.php:310, inc/customizer/options/woocommerce/woocommerce-single.php:14
 msgid "Single Product"
 msgstr ""
 
-#: inc/template-functions.php:2467
+#: inc/template-functions.php:2481
 msgid "Product Archives"
 msgstr ""
 
-#: inc/template-functions.php:2471
+#: inc/template-functions.php:2485
 msgid "Product Categories"
 msgstr ""
 
-#: inc/template-functions.php:2475
+#: inc/template-functions.php:2489
 msgid "Product Tags"
 msgstr ""
 
-#: inc/template-functions.php:2479, template-parts/content-wishlist.php:172, template-parts/content-wishlist.php:19, inc/customizer/options/woocommerce/woocommerce-search.php:158
+#: inc/template-functions.php:2493, template-parts/content-wishlist.php:172, template-parts/content-wishlist.php:19, inc/customizer/options/woocommerce/woocommerce-search.php:158
 msgid "Product Name"
 msgstr ""
 
-#: inc/template-functions.php:2484
+#: inc/template-functions.php:2498
 msgid "Product Category Name"
 msgstr ""
 
-#: inc/template-functions.php:2489, inc/dashboard/html-templates-builder.php:165, inc/dashboard/html-templates-builder.php:374
+#: inc/template-functions.php:2503, inc/dashboard/html-templates-builder.php:165, inc/dashboard/html-templates-builder.php:374
 msgid "My Account"
 msgstr ""
 
-#: inc/template-functions.php:2493
+#: inc/template-functions.php:2507
 msgid "Edit Account"
 msgstr ""
 
-#: inc/template-functions.php:2497, inc/dashboard/html-templates-builder.php:175, inc/dashboard/html-templates-builder.php:390
+#: inc/template-functions.php:2511, inc/dashboard/html-templates-builder.php:175, inc/dashboard/html-templates-builder.php:390
 msgid "Order Thank You"
 msgstr ""
 
-#: inc/template-functions.php:2501
+#: inc/template-functions.php:2515
 msgid "View Order"
 msgstr ""
 
-#: inc/template-functions.php:2505
+#: inc/template-functions.php:2519
 msgid "Lost Password"
 msgstr ""
 
-#: inc/template-functions.php:2514
+#: inc/template-functions.php:2528
 msgid "Specific"
 msgstr ""
 
-#: inc/template-functions.php:2518
+#: inc/template-functions.php:2532
 msgid "Post Name"
 msgstr ""
 
-#: inc/template-functions.php:2523
+#: inc/template-functions.php:2537
 msgid "Page Name"
 msgstr ""
 
-#: inc/template-functions.php:2528
+#: inc/template-functions.php:2542
 msgid "Category Name"
 msgstr ""
 
-#: inc/template-functions.php:2533
+#: inc/template-functions.php:2547
 msgid "Tag Name"
 msgstr ""
 
-#: inc/template-functions.php:2538
+#: inc/template-functions.php:2552
 msgid "Author Name"
 msgstr ""
 
-#: inc/template-functions.php:2551
+#: inc/template-functions.php:2565
 msgid "Custom Post Types"
 msgstr ""
 
-#: inc/template-functions.php:2555
+#: inc/template-functions.php:2569
 msgid "CPT: Post Name"
 msgstr ""
 
-#: inc/template-functions.php:2560
+#: inc/template-functions.php:2574
 msgid "CPT: Term Name"
 msgstr ""
 
-#: inc/template-functions.php:2565
+#: inc/template-functions.php:2579
 msgid "CPT: Taxonomy Name"
 msgstr ""
 
-#: inc/template-functions.php:2575, inc/template-functions.php:2639
+#: inc/template-functions.php:2589, inc/template-functions.php:2653
 msgid "Other"
 msgstr ""
 
-#: inc/template-functions.php:2583, inc/customizer/options/navigation.php:132
+#: inc/template-functions.php:2597, inc/customizer/options/navigation.php:132
 msgid "Blog"
 msgstr ""
 
-#: inc/template-functions.php:2591, inc/dashboard/html-templates-builder.php:105
+#: inc/template-functions.php:2605, inc/dashboard/html-templates-builder.php:105
 msgid "404"
 msgstr ""
 
-#: inc/template-functions.php:2595, inc/template-functions.php:2643
+#: inc/template-functions.php:2609, inc/template-functions.php:2657
 msgid "Author"
 msgstr ""
 
-#: inc/template-functions.php:2599
+#: inc/template-functions.php:2613
 msgid "Privacy Policy Page"
 msgstr ""
 
-#: inc/template-functions.php:2618
+#: inc/template-functions.php:2632
 msgid "User Auth"
 msgstr ""
 
-#: inc/template-functions.php:2622
+#: inc/template-functions.php:2636
 msgid "User Logged In"
 msgstr ""
 
-#: inc/template-functions.php:2626
+#: inc/template-functions.php:2640
 msgid "User Logged Out"
 msgstr ""
 
-#: inc/template-functions.php:2633
+#: inc/template-functions.php:2647
 msgid "User Roles"
 msgstr ""
 
-#: inc/template-functions.php:2776
+#: inc/template-functions.php:2790
 msgid "Add Display Condition"
 msgstr ""
 
-#: inc/template-functions.php:2777
+#: inc/template-functions.php:2791
 msgid "Add User Condition"
 msgstr ""
 
-#: inc/template-functions.php:2781
+#: inc/template-functions.php:2795
 msgid "Save Conditions"
 msgstr ""
 
 #. translators: %s: color palette number.
-#: inc/template-functions.php:2815
+#: inc/template-functions.php:2829
 msgid "Color %s"
 msgstr ""
 
@@ -1428,7 +1428,7 @@ msgstr ""
 msgid "Filter store products."
 msgstr ""
 
-#: inc/dashboard/class-dashboard-settings.php:528, inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:80
+#: inc/dashboard/class-dashboard-settings.php:528, inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:87
 msgid "Custom Fonts"
 msgstr ""
 
@@ -3996,7 +3996,7 @@ msgstr ""
 msgid "Fonts Library"
 msgstr ""
 
-#: inc/customizer/options/typography.php:52, inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:88
+#: inc/customizer/options/typography.php:52, inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:94
 msgid "Google Fonts"
 msgstr ""
 
@@ -5278,11 +5278,11 @@ msgstr ""
 msgid "Add New Font"
 msgstr ""
 
-#: inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:79
+#: inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:86
 msgid "System default"
 msgstr ""
 
-#: inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:105, inc/customizer/controls/typography/class_botiga_typography.php:105, inc/customizer/controls/typography-adobe/class_botiga_typography_adobe.php:101
+#: inc/customizer/controls/custom-fonts/class_botiga_typography_custom_control.php:103, inc/customizer/controls/typography/class_botiga_typography.php:88, inc/customizer/controls/typography-adobe/class_botiga_typography_adobe.php:101
 msgid "Font weight"
 msgstr ""
 
@@ -5310,12 +5310,12 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
-#. translators: 1: How to use adobe fonts docs link
-#: inc/customizer/controls/typography/class_botiga_typography.php:123
+#. translators: 1: How to use Adobe Fonts docs link.
+#: inc/customizer/controls/typography/class_botiga_typography.php:108
 msgid "<p class=\"botiga-customize-error\">Something went wrong and the Google Fonts couldn't be loaded. Please contact our support <a href=\"%s\" target=\"_blank\">here</a> to get help."
 msgstr ""
 
-#: inc/customizer/controls/typography/class_botiga_typography.php:128
+#: inc/customizer/controls/typography/class_botiga_typography.php:113
 msgid "<p class=\"botiga-customize-error\">Something went wrong and the Google Fonts couldn't be loaded."
 msgstr ""
 
@@ -5675,6 +5675,10 @@ msgstr ""
 
 #: inc/plugins/woocommerce/features/sale-badge.php:22, inc/customizer/options/woocommerce/shop-archive/section-sale-tag.php:88
 msgid "Sale!"
+msgstr ""
+
+#: inc/plugins/woocommerce/features/single-ajax-add-to-cart.php:92
+msgid "Unable to add this product to your cart. Please try again."
 msgstr ""
 
 #: inc/plugins/woocommerce/features/single-variation-selection-notice.php:53

@@ -1237,7 +1237,6 @@ botiga.qtyButton = {
         input.value = Math.max(qtyMin, Math.min(qtyMax, (qtyValue + qtyStep).toFixed(1)));
         changeEvent.initEvent('change', true, false);
         input.dispatchEvent(changeEvent);
-        self.updateAddToCartQuantity(this, input.value);
         self.updateBuyNowButtonQuantity(this, input.value);
         self.behaviorsBasedOnQuantityValue(this, input.value);
       });
@@ -1252,7 +1251,6 @@ botiga.qtyButton = {
         input.value = Math.max(qtyMin, Math.min(qtyMax, (qtyValue - qtyStep).toFixed(1)));
         changeEvent.initEvent('change', true, false);
         input.dispatchEvent(changeEvent);
-        self.updateAddToCartQuantity(this, input.value);
         self.updateBuyNowButtonQuantity(this, input.value);
         self.behaviorsBasedOnQuantityValue(this, input.value);
       });
@@ -1327,7 +1325,11 @@ botiga.qtyButton = {
     if (buyNowButton === null) {
       return false;
     }
-    var url = new URL(buyNowButton.getAttribute('href'));
+    var href = buyNowButton.getAttribute('href');
+    if (!href) {
+      return false;
+    }
+    var url = new URL(href, document.baseURI);
     url.searchParams.set('quantity', qtyValue);
     buyNowButton.setAttribute('href', url);
   },
